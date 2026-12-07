@@ -1,15 +1,23 @@
 mod executor;
+mod models;
 mod pool;
 mod testing_future;
 mod waker;
 
-use std::marker::PhantomPinned;
+use async_testing::TimerFuture;
+use std::time::Duration;
 
-use executor::block_on;
-use testing_future::TestingFuture;
+use crate::models::new_spawner_and_executor;
 
 fn main() {
-    let a = TestingFuture(0, PhantomPinned);
-    let result = block_on(a);
-    println!("{result}");
+    let (spawner, executor) = new_spawner_and_executor();
+
+    spawner.spawn(async {
+        println!("This is a working runtime that is gonna poll this");
+        TimerFuture::new(Duration::from_secs(2)).await;
+        println!("This is ending the task");
+    });
+
+    drop(spawner);
+    executor.run();
 }

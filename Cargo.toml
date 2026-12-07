@@ -6,4 +6,4 @@ edition = "2024"
 [dependencies]
 futures = "0.3.34"
 triomphe = "0.1.15"
-
+async-testing = { path = "../async-testing" }
